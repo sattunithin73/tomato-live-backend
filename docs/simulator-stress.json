@@ -1,0 +1,59 @@
+{
+  "run_id": "eff47c24ed644413aac6ba76aef84b61",
+  "requested_orders": 300,
+  "riders": 100,
+  "arrival_window_seconds": 120,
+  "elapsed_seconds": 272.91,
+  "actual_create_submission_span_seconds": 126.61,
+  "orders_created": 300,
+  "orders_assigned": 86,
+  "orders_delivered": 78,
+  "orders_pending": 222,
+  "dispatch_latency_observed": {
+    "samples": 84,
+    "average_seconds": 137.877,
+    "p95_seconds": 197.391
+  },
+  "duplicate_assignments_observed": 0,
+  "capacity_violations_observed_riders": 0,
+  "offers_observed": 93,
+  "expired_offers": 25,
+  "expected_late_conflicts": {},
+  "api_errors": 7,
+  "error_breakdown": {
+    "offer_accept:HTTP_409": 7
+  },
+  "requests_sent": {
+    "actors": 1,
+    "ping": 556,
+    "offers": 560,
+    "create": 300,
+    "payment": 300,
+    "restaurant_accept": 300,
+    "ready": 300,
+    "offer_accept": 93,
+    "pickup": 84,
+    "deliver": 78,
+    "reconcile": 300
+  },
+  "observation_scope": "Client-observed responses; historical assignment/capacity invariants require database audit. Observed dispatch timing includes HTTP latency; overlapping response times can overstate observed active capacity.",
+  "database_audit": {
+    "orders_created": 300,
+    "orders_assigned": 86,
+    "orders_delivered": 78,
+    "orders_pending": 222,
+    "expired_offers": 25,
+    "overdue_pending_offers": 54,
+    "dispatch_latency_db": {
+      "samples": 86,
+      "average_seconds": 132.335,
+      "p95_seconds": 193.721
+    },
+    "peak_active_per_rider": 2,
+    "peak_reserved_plus_active_per_rider": 2,
+    "duplicate_assignments": 0,
+    "capacity_violations": 0,
+    "violations": {},
+    "scope": "Repeatable-read snapshot of run orders, accepted offers, status history and all offers/active counters of run riders. Historical intervals reconstructed from recorded timestamps."
+  }
+}

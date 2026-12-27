@@ -1,0 +1,73 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomato Live | Dispatch dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{% static 'demo/dashboard.css' %}">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="{% static 'demo/dashboard.js' %}"></script>
+</head>
+<body data-eval-enabled="{{ eval_enabled|yesno:'true,false' }}">
+  <header class="topbar">
+    <div class="shell nav">
+      <a class="brand" href="/" aria-label="Tomato Live home"><span class="brand-mark" aria-hidden="true">t.</span> Tomato<span>Live</span></a>
+      <div class="nav-right"><span id="health" class="health" role="status">Checking API…</span><a class="doc-link" href="{% url 'docs' %}">API docs ↗</a></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><p class="eyebrow">DISPATCH DEMONSTRATION</p><h1>Food on the move.</h1><p class="subtitle">Follow an order from checkout to delivery using the live Tomato backend.</p></div>
+      <div class="intro-action"><button id="create-actors" class="primary" {% if not eval_enabled %}disabled{% endif %}>Create demo actors</button><span id="session-info" class="muted" aria-live="polite">{% if eval_enabled %}Starts a new customer, restaurant and rider{% else %}Demo disabled on this deployment{% endif %}</span></div>
+    </section>
+    {% if not eval_enabled %}<p class="notice">Enable <code>ENABLE_EVAL_ACTORS=true</code> in a dedicated demonstration environment to use the controls. The API documentation remains available.</p>{% endif %}
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+    <section class="actors" aria-label="Demo actors">
+      <article class="card">
+        <div class="card-head"><span class="role-icon">C</span><div><h2>Customer</h2><p id="customer-id" class="actor-id">No actor yet</p></div></div>
+        <form id="order-form">
+          <label for="item">Order item</label><input id="item" value="Vegetable biryani" required maxlength="100">
+          <label for="total">Total (₹)</label><input id="total" type="number" min="0.01" step="0.01" value="450.00" required>
+          <div class="fields"><div><label for="delivery-lat">Delivery latitude</label><input id="delivery-lat" type="number" min="-85" max="85" step="any" value="17.392" required></div><div><label for="delivery-lng">Delivery longitude</label><input id="delivery-lng" type="number" min="-180" max="180" step="any" value="78.493" required></div></div>
+          <button id="create-order" class="primary full" type="submit" disabled>Place order</button>
+        </form>
+        <button id="pay" class="secondary full" disabled>Simulate payment</button>
+        <button id="cancel" class="text-button" disabled>Cancel order</button>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="role-icon">R</span><div><h2>Restaurant</h2><p id="restaurant-id" class="actor-id">No actor yet</p></div></div>
+        <dl class="facts"><div><dt>Incoming order</dt><dd id="restaurant-order">—</dd></div><div><dt>Payment</dt><dd id="restaurant-payment">—</dd></div><div><dt>Order status</dt><dd id="restaurant-status">—</dd></div></dl>
+        <div class="actions"><button id="accept-order" class="primary full" disabled>Accept order</button><button id="ready" class="secondary full" disabled>Mark food ready</button></div>
+        <p class="hint">Dispatch starts asynchronously after the restaurant marks food ready.</p>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="role-icon">D</span><div><h2>Rider</h2><p id="rider-id" class="actor-id">No actor yet</p></div></div>
+        <dl class="facts compact"><div><dt>Capacity</dt><dd id="capacity">—</dd></div><div><dt>Location ping</dt><dd id="ping-status">Not started</dd></div><div><dt>Coordinates</dt><dd id="rider-coords">—</dd></div></dl>
+        <button id="toggle-movement" class="secondary full" disabled>Start movement</button>
+        <div class="offer-box"><h3>Current offers</h3><div id="offers" aria-live="polite" class="muted">Create actors to begin polling.</div></div>
+        <div class="fields"><button id="pickup" class="secondary" disabled>Picked up</button><button id="deliver" class="primary" disabled>Delivered</button></div>
+      </article>
+    </section>
+    <section class="tracking" aria-label="Live tracking and support">
+      <article class="card map-card">
+        <div class="section-head"><div><h2>Live tracking</h2><p id="order-id" class="muted">No order selected</p></div><span class="status-pill" id="stream-status">Not connected</span></div>
+        <div class="order-metrics"><div><span>Order status</span><strong id="order-status">—</strong></div><div><span>Payment</span><strong id="payment-status">—</strong></div><div><span>Estimated arrival</span><strong id="eta">—</strong></div></div>
+        <div id="map" aria-label="Map of order pickup, delivery and assigned rider"><p id="map-empty">Map loading…</p></div>
+        <div class="map-legend"><span><i class="legend pickup"></i> Restaurant</span><span><i class="legend delivery"></i> Delivery</span><span><i class="legend rider"></i> Rider</span><button id="toggle-tiles" class="text-button" type="button" disabled>Hide map tiles</button></div>
+        <dl class="facts track-facts"><div><dt>Assigned rider</dt><dd id="assigned-rider">—</dd></div><div><dt>Last update</dt><dd id="last-update">—</dd></div><div><dt>Tracked coordinates</dt><dd id="tracked-coords">—</dd></div></dl>
+        <p id="map-message" class="hint">ETA is a backend distance-based estimate, not live traffic.</p>
+      </article>
+      <div class="side-stack">
+        <article class="card"><div class="section-head"><h2>Order timeline</h2><button id="refresh" class="text-button" disabled>Refresh</button></div><ol id="timeline" class="timeline"><li class="empty">Status history will appear here.</li></ol></article>
+        <article class="card"><div class="section-head"><h2>Customer support</h2></div><p class="muted">Ask about your actual order and its ETA.</p>
+          <form id="support-form"><label for="question">Your question</label><textarea id="question" rows="2" maxlength="500" required>Where is my order?</textarea><button id="ask" class="primary full" type="submit" disabled>Ask support</button></form>
+          <div id="support-result" class="support-result" aria-live="polite" hidden><span id="support-mode" class="status-pill"></span><p id="support-answer"></p><p id="support-delay" class="muted"></p></div>
+        </article>
+      </div>
+    </section>
+    <footer>Tomato Live · Backend hiring challenge <a href="{% url 'docs' %}">Explore the API</a></footer>
+  </main>
+</body>
+</html>

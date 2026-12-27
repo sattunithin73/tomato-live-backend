@@ -1,0 +1,45 @@
+{
+  "run_id": "90fe4848e614486285e46a30040e3dad",
+  "requested_orders": 200,
+  "riders": 100,
+  "arrival_window_seconds": 60,
+  "elapsed_seconds": 350.27,
+  "orders_created": 200,
+  "orders_assigned": 20,
+  "orders_delivered": 7,
+  "orders_pending": 193,
+  "dispatch_latency_observed": {
+    "samples": 20,
+    "average_seconds": 144.413,
+    "p95_seconds": 167.235
+  },
+  "duplicate_assignments_observed": 0,
+  "capacity_violations_observed_riders": 0,
+  "offers_observed": 74,
+  "expired_offers": 47,
+  "expected_late_conflicts": {},
+  "api_errors": 45,
+  "error_breakdown": {
+    "offer_accept:HTTP_409": 45
+  },
+  "observation_scope": "Client-observed responses; historical assignment/capacity invariants require database audit. Observed dispatch timing includes HTTP latency.",
+  "database_audit": {
+    "orders_created": 200,
+    "orders_assigned": 20,
+    "orders_delivered": 7,
+    "orders_pending": 193,
+    "expired_offers": 47,
+    "overdue_pending_offers": 13,
+    "dispatch_latency_db": {
+      "samples": 20,
+      "average_seconds": 109.693,
+      "p95_seconds": 132.771
+    },
+    "peak_active_per_rider": 2,
+    "peak_reserved_plus_active_per_rider": 2,
+    "duplicate_assignments": 0,
+    "capacity_violations": 0,
+    "violations": {},
+    "scope": "Repeatable-read snapshot of run orders, accepted offers, status history and all offers/active counters of run riders. Historical intervals reconstructed from recorded timestamps."
+  }
+}
