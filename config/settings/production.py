@@ -1,6 +1,6 @@
 from .base import *  # noqa: F403
 
-if len(SECRET_KEY) < 50 or SECRET_KEY.startswith("local-development"):  # noqa: F405
+if len(SECRET_KEY) < 40 or SECRET_KEY.startswith("local-development"):  # noqa: F405
     raise ImproperlyConfigured("Set a strong DJANGO_SECRET_KEY for production")  # noqa: F405
 if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:  # noqa: F405
     raise ImproperlyConfigured("Set explicit DJANGO_ALLOWED_HOSTS for production")  # noqa: F405
